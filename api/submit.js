@@ -58,7 +58,7 @@ module.exports = async (req, res) => {
     const encoded    = Buffer.from(JSON.stringify(report)).toString('base64');
     const proto      = req.headers['x-forwarded-proto'] || 'https';
     const host       = req.headers.host;
-    const reportUrl  = `${proto}://${host}/report.html?d=${encoded}`;
+    const reportUrl  = `${proto}://${host}/report.html?d=${encodeURIComponent(encoded)}`;
 
     // 3. Build AC note
     const timeList = [...(timeAreas || []), timeOther ? `Other: ${timeOther}` : ''].filter(Boolean).join(', ');

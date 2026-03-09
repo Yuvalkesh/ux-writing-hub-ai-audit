@@ -59,7 +59,7 @@ app.post('/api/submit', async (req, res) => {
     const report    = generateReport(req.body);
     const encoded   = Buffer.from(JSON.stringify(report)).toString('base64');
     const baseUrl   = `${req.protocol}://${req.get('host')}`;
-    const reportUrl = `${baseUrl}/report.html?d=${encoded}`;
+    const reportUrl = `${baseUrl}/report.html?d=${encodeURIComponent(encoded)}`;
 
     // 2. Build AC note
     const timeList = [...(timeAreas || []), timeOther ? `Other: ${timeOther}` : ''].filter(Boolean).join(', ');
