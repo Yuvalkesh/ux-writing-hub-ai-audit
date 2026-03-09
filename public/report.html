@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your AI Workflow Audit — UX Writing Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --blue-50: #EFF6FF; --blue-100: #DBEAFE; --blue-200: #BFDBFE;
+      --blue-600: #2563EB; --blue-700: #1D4ED8; --blue-800: #1E40AF; --blue-900: #1E3A8A;
+      --text: #1E293B; --text-mid: #475569; --text-muted: #94A3B8;
+      --bg: #EFF6FF; --card: #fff; --border: #BFDBFE;
+      --radius: 12px; --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(37,99,235,.07), 0 8px 32px rgba(37,99,235,.10);
+    }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+
+    header {
+      background: var(--blue-800); padding: 14px 28px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .logo { font-size: 15px; font-weight: 700; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+    .logo-icon { width: 28px; height: 28px; background: rgba(255,255,255,0.15); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+    .logo span { opacity: 0.65; font-weight: 400; }
+    .header-badge { font-size: 12px; font-weight: 600; color: var(--blue-800); background: #fff; padding: 4px 12px; border-radius: 20px; }
+
+    main { max-width: 760px; margin: 0 auto; padding: 44px 20px 80px; }
+
+    .report-hero {
+      background: var(--blue-800); border-radius: var(--radius); padding: 36px 40px; margin-bottom: 28px;
+      color: #fff;
+    }
+    .report-hero-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.6); margin-bottom: 12px; }
+    .report-hero h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; line-height: 1.25; }
+    .report-hero .sub { font-size: 15px; color: rgba(255,255,255,0.75); margin-bottom: 24px; }
+
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+    @media (max-width: 580px) { .stats-row { grid-template-columns: 1fr 1fr; } }
+    .stat-box { background: rgba(255,255,255,0.1); border-radius: 10px; padding: 16px 18px; border: 1px solid rgba(255,255,255,0.15); }
+    .stat-num { font-size: 32px; font-weight: 800; color: #fff; line-height: 1; }
+    .stat-label { font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 4px; line-height: 1.4; }
+
+    .section { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 32px 36px; margin-bottom: 20px; border: 1px solid var(--border); }
+    @media (max-width: 520px) { .section { padding: 24px 20px; } .report-hero { padding: 28px 20px; } }
+
+    .section-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--blue-600); margin-bottom: 8px; }
+    .section h2 { font-size: 20px; font-weight: 800; letter-spacing: -0.4px; margin-bottom: 6px; }
+    .section .intro { font-size: 14px; color: var(--text-mid); margin-bottom: 24px; line-height: 1.55; }
+
+    /* Opportunity rows */
+    .opportunity { border: 1.5px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 14px; overflow: hidden; }
+    .opp-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; cursor: pointer; background: var(--bg); gap: 12px; user-select: none; }
+    .opp-title { font-size: 15px; font-weight: 700; color: var(--text); }
+    .opp-meta { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .opp-saving { font-size: 13px; font-weight: 700; color: var(--blue-600); }
+    .opp-tool { font-size: 12px; color: var(--text-muted); background: var(--blue-50); border: 1px solid var(--blue-200); padding: 3px 9px; border-radius: 20px; }
+    .opp-arrow { font-size: 12px; color: var(--text-muted); transition: transform 0.2s; }
+    .opp-arrow.open { transform: rotate(180deg); }
+    .opp-body { display: none; padding: 0 18px 18px; }
+    .opp-body.open { display: block; }
+    .opp-win { font-size: 14px; color: var(--text-mid); line-height: 1.6; margin-bottom: 14px; }
+    .opp-hrs { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 13px; }
+    .hrs-box { background: #FEF2F2; border: 1px solid #FECACA; border-radius: 6px; padding: 6px 12px; font-weight: 600; color: #DC2626; }
+    .hrs-arrow { color: var(--text-muted); }
+    .hrs-box.after { background: #DCFCE7; border-color: #86EFAC; color: #16A34A; }
+    .prompt-box { background: var(--blue-50); border: 1px solid var(--blue-200); border-radius: var(--radius-sm); padding: 14px 16px; }
+    .prompt-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--blue-600); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+    .copy-btn { font-size: 11px; font-weight: 600; color: var(--blue-600); background: none; border: 1px solid var(--blue-200); border-radius: 20px; padding: 3px 10px; cursor: pointer; transition: all 0.15s; }
+    .copy-btn:hover { background: var(--blue-600); color: #fff; border-color: var(--blue-600); }
+    .prompt-text { font-size: 13px; color: var(--text-mid); line-height: 1.6; font-family: 'SF Mono', 'Fira Code', monospace; white-space: pre-wrap; }
+
+    /* Bottleneck section */
+    .bottleneck-box { background: var(--blue-900); border-radius: var(--radius-sm); padding: 22px 24px; color: #fff; }
+    .bottleneck-box h3 { font-size: 17px; font-weight: 800; margin-bottom: 10px; line-height: 1.3; }
+    .bottleneck-box p { font-size: 14px; color: rgba(255,255,255,0.8); line-height: 1.6; margin-bottom: 14px; }
+    .bottleneck-action { font-size: 13px; color: #93C5FD; font-weight: 600; }
+
+    /* AI profile section */
+    .ai-profile { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 520px) { .ai-profile { grid-template-columns: 1fr; } }
+    .ai-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px 18px; }
+    .ai-box-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 8px; }
+    .ai-level-badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 20px; margin-bottom: 8px; }
+    .level-beginner { background: #FEF3C7; color: #92400E; }
+    .level-intermediate { background: #DBEAFE; color: #1E40AF; }
+    .level-advanced { background: #DCFCE7; color: #166534; }
+    .ai-tools-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ai-tool-tag { font-size: 12px; color: var(--blue-600); background: var(--blue-50); border: 1px solid var(--blue-200); padding: 3px 10px; border-radius: 20px; }
+
+    /* Career section */
+    .career-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+    @media (max-width: 520px) { .career-grid { grid-template-columns: 1fr; } }
+    .career-box { border-radius: var(--radius-sm); padding: 18px 20px; text-align: center; }
+    .career-box.current { background: #F8FAFC; border: 1px solid #E2E8F0; }
+    .career-box.ai { background: var(--blue-800); }
+    .career-num { font-size: 28px; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+    .career-box.current .career-num { color: var(--text-mid); }
+    .career-box.ai .career-num { color: #fff; }
+    .career-label { font-size: 12px; }
+    .career-box.current .career-label { color: var(--text-muted); }
+    .career-box.ai .career-label { color: rgba(255,255,255,0.7); }
+    .companies-list { display: flex; flex-direction: column; gap: 8px; }
+    .company-row { display: flex; align-items: center; justify-content: space-between; font-size: 14px; padding: 10px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; }
+    .company-name { font-weight: 600; }
+    .company-salary { color: var(--blue-600); font-weight: 700; }
+
+    /* CTA */
+    .cta-box { background: linear-gradient(135deg, var(--blue-700), var(--blue-900)); border-radius: var(--radius); padding: 36px 40px; text-align: center; color: #fff; }
+    .cta-box h2 { font-size: 22px; font-weight: 800; margin-bottom: 10px; letter-spacing: -0.3px; }
+    .cta-box p { font-size: 15px; color: rgba(255,255,255,0.8); margin-bottom: 24px; line-height: 1.6; max-width: 480px; margin-left: auto; margin-right: auto; }
+    .cta-btn { display: inline-block; background: #fff; color: var(--blue-800); font-size: 15px; font-weight: 800; text-decoration: none; padding: 14px 32px; border-radius: var(--radius-sm); transition: all 0.15s; letter-spacing: -0.2px; }
+    .cta-btn:hover { background: var(--blue-50); box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+    .cta-proof { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 14px; }
+
+    footer { text-align: center; padding: 28px; font-size: 12px; color: var(--text-muted); }
+    footer a { color: var(--text-muted); text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="https://uxwritinghub.com" class="logo" target="_blank">
+    <div class="logo-icon">✍</div>
+    UX Writing Hub <span>· AI Workflow Audit</span>
+  </a>
+  <div class="header-badge">Personal Report</div>
+</header>
+
+<main id="report-content">
+  <div style="text-align:center;padding:80px 20px;color:var(--text-muted);">
+    <p>Loading your report…</p>
+  </div>
+</main>
+
+<footer>
+  © <span id="year"></span> <a href="https://uxwritinghub.com" target="_blank">UX Writing Hub</a> ·
+  <a href="https://uxwritinghub.com/privacy-policy" target="_blank">Privacy Policy</a>
+</footer>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
+function $(id) { return document.getElementById(id); }
+
+function fmt$(n) { return '$' + (n >= 1000 ? (n/1000).toFixed(0) + 'K' : n); }
+
+function renderReport(r) {
+  const main = document.getElementById('report-content');
+  const annualHrs = r.weeklyHoursSaved * 48;
+
+  // ── Hero ──
+  let html = `
+  <div class="report-hero">
+    <div class="report-hero-tag">✦ Your Personalized Report</div>
+    <h1>Hey ${r.name}, here's where you're leaving time (and money) on the table.</h1>
+    <p class="sub">Based on your answers as a ${r.displayRole}${r.jobTitle ? ` (${r.jobTitle})` : ''} — AI proficiency: <strong style="color:#fff">${r.aiLevel}</strong></p>
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-num">${r.weeklyHoursSaved}</div>
+        <div class="stat-label">hours/week you could reclaim with AI</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">${annualHrs}</div>
+        <div class="stat-label">hours/year — that's ${Math.round(annualHrs/8)} full work days</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">$${((r.salaryAI - r.salaryBase)/1000).toFixed(0)}K</div>
+        <div class="stat-label">salary gap between your role with vs. without AI skills</div>
+      </div>
+    </div>
+  </div>`;
+
+  // ── Opportunities ──
+  const oppsHtml = r.opportunities.map((o, i) => {
+    const saved = o.currentHrs - o.aiHrs;
+    const promptId = `prompt-${i}`;
+    return `
+    <div class="opportunity">
+      <div class="opp-header" onclick="toggleOpp(${i})">
+        <div class="opp-title">${o.area}</div>
+        <div class="opp-meta">
+          <span class="opp-saving">Save ${saved.toFixed(1)}h/week</span>
+          <span class="opp-tool">${o.tool}</span>
+          <span class="opp-arrow" id="arrow-${i}">▼</span>
+        </div>
+      </div>
+      <div class="opp-body" id="opp-body-${i}">
+        <p class="opp-win">${o.win}</p>
+        <div class="opp-hrs">
+          <div class="hrs-box">${o.currentHrs}h/week now</div>
+          <div class="hrs-arrow">→</div>
+          <div class="hrs-box after">${o.aiHrs}h/week with AI</div>
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-label">
+            <span>Starter Prompt</span>
+            <button class="copy-btn" onclick="copyPrompt('${promptId}', this)">Copy</button>
+          </div>
+          <div class="prompt-text" id="${promptId}">${escapeHtml(o.prompt)}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  html += `
+  <div class="section">
+    <div class="section-tag">✦ Your AI Opportunity Map</div>
+    <h2>Every area where AI can replace manual work</h2>
+    <p class="intro">Click any row to expand the specific how-to and a ready-to-use starter prompt.</p>
+    ${oppsHtml}
+  </div>`;
+
+  // ── Bottleneck ──
+  html += `
+  <div class="section">
+    <div class="section-tag">✦ Your Specific Bottleneck</div>
+    <h2>${r.btSolution.headline}</h2>
+    <div class="bottleneck-box" style="margin-top:16px;">
+      <p>${r.btSolution.body}</p>
+      <div class="bottleneck-action">→ Action: ${r.btSolution.action}</div>
+    </div>
+  </div>`;
+
+  // ── AI Profile ──
+  const toolTags = [...(r.aiUsage || []), r.aiOther ? `Other: ${r.aiOther}` : '']
+    .filter(Boolean).filter(t => !t.includes('Not using') && !t.includes('experimenting'))
+    .map(t => `<span class="ai-tool-tag">${t}</span>`).join('');
+
+  const levelClass = { Beginner: 'level-beginner', Intermediate: 'level-intermediate', Advanced: 'level-advanced' }[r.aiLevel] || 'level-beginner';
+
+  html += `
+  <div class="section">
+    <div class="section-tag">✦ Your AI Proficiency Profile</div>
+    <h2>Where you are today — and where the gap is</h2>
+    <p class="intro">Based on how you're currently using AI, here's your honest assessment.</p>
+    <div class="ai-profile">
+      <div class="ai-box">
+        <div class="ai-box-label">Current Level</div>
+        <div class="ai-level-badge ${levelClass}">${r.aiLevel}</div>
+        <p style="font-size:13px;color:var(--text-mid);line-height:1.5;">${
+          r.aiLevel === 'Beginner' ? 'You\'re early — which means the biggest gains are right in front of you. Focus on one workflow at a time.' :
+          r.aiLevel === 'Intermediate' ? 'You\'re using AI, but likely as a text editor. The next level is using it as a system.' :
+          'You\'re ahead of 90% of content professionals. Now it\'s about depth and custom pipelines.'
+        }</p>
+      </div>
+      <div class="ai-box">
+        <div class="ai-box-label">Recommended Tools for ${r.displayRole}</div>
+        <div class="ai-tools-list">${r.roleData.topTools.map(t => `<span class="ai-tool-tag">${t}</span>`).join('')}</div>
+        ${toolTags ? `<div style="margin-top:12px;"><div class="ai-box-label" style="margin-bottom:6px;">You're already using</div><div class="ai-tools-list">${toolTags}</div></div>` : ''}
+      </div>
+    </div>
+  </div>`;
+
+  // ── Career impact ──
+  const companies = r.roleData.companies.map(c => {
+    const parts = c.match(/^(.+?) \((.+?)\)$/);
+    return parts ? `<div class="company-row"><span class="company-name">${parts[1]}</span><span class="company-salary">${parts[2]}</span></div>` : '';
+  }).join('');
+
+  html += `
+  <div class="section">
+    <div class="section-tag">✦ Career Impact</div>
+    <h2>The salary gap is real — and it's growing</h2>
+    <p class="intro">PwC analyzed 1 billion job postings. AI skills command a 56% salary premium. Here's what that means for your role.</p>
+    <div class="career-grid">
+      <div class="career-box current">
+        <div class="career-num">${fmt$(r.salaryBase)}</div>
+        <div class="career-label">${r.displayRole}<br>without AI skills</div>
+      </div>
+      <div class="career-box ai">
+        <div class="career-num">${fmt$(r.salaryAI)}</div>
+        <div class="career-label">${r.displayRole}<br>with strong AI skills</div>
+      </div>
+    </div>
+    <div class="section-tag" style="margin-bottom:10px;">What companies are paying right now</div>
+    <div class="companies-list">${companies}</div>
+  </div>`;
+
+  // ── CTA ──
+  html += `
+  <div class="cta-box">
+    <h2>Ready to close the gap?</h2>
+    <p>The AI Content Design Workshop is a hands-on 2-day program where you build your personal AI workflow system — live, with Yuval.</p>
+    <a href="https://uxwritinghub.com/ai-content-design-workshop" class="cta-btn" target="_blank">Join the Next Workshop →</a>
+    <p class="cta-proof">$650 · Live sessions · Small cohort · Satisfaction guaranteed</p>
+  </div>`;
+
+  main.innerHTML = html;
+
+  // Auto-open top win
+  if (r.opportunities.length > 0) toggleOpp(0);
+
+  // Confetti
+  const colors = ['#2563EB', '#1D4ED8', '#60A5FA', '#BFDBFE', '#fff', '#FCD34D'];
+  confetti({ particleCount: 60, spread: 70, origin: { y: 0.4 }, colors });
+}
+
+function toggleOpp(i) {
+  const body  = document.getElementById(`opp-body-${i}`);
+  const arrow = document.getElementById(`arrow-${i}`);
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  arrow.classList.toggle('open', !isOpen);
+}
+
+async function copyPrompt(id, btn) {
+  const text = document.getElementById(id).textContent;
+  await navigator.clipboard.writeText(text).catch(() => {});
+  btn.textContent = 'Copied!';
+  setTimeout(() => btn.textContent = 'Copy', 2000);
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Load report data from server ──
+const reportId = window.location.pathname.split('/').pop();
+if (reportId) {
+  fetch(`/api/report/${reportId}`)
+    .then(r => r.ok ? r.json() : Promise.reject('not found'))
+    .then(data => renderReport(data))
+    .catch(() => {
+      document.getElementById('report-content').innerHTML =
+        '<div style="text-align:center;padding:80px 20px;color:var(--text-muted);">' +
+        '<p style="font-size:20px;font-weight:700;margin-bottom:8px;">Report not found</p>' +
+        '<p>This link may have expired. <a href="/" style="color:#2563EB;">Take the audit again →</a></p>' +
+        '</div>';
+    });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Workflow Audit — UX Writing Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue-50:  #EFF6FF;
+      --blue-100: #DBEAFE;
+      --blue-200: #BFDBFE;
+      --blue-500: #3B82F6;
+      --blue-600: #2563EB;
+      --blue-700: #1D4ED8;
+      --blue-800: #1E40AF;
+      --blue-900: #1E3A8A;
+
+      --primary:        #2563EB;
+      --primary-dark:   #1D4ED8;
+      --primary-light:  #DBEAFE;
+      --primary-xlight: #EFF6FF;
+
+      --bg:          #EFF6FF;
+      --card-bg:     #FFFFFF;
+      --border:      #BFDBFE;
+      --border-dark: #93C5FD;
+      --text:        #1E293B;
+      --text-mid:    #475569;
+      --text-muted:  #94A3B8;
+
+      --sel-bg:     #EFF6FF;
+      --sel-border: #2563EB;
+
+      --success: #16A34A;
+      --radius:   12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(37,99,235,.07), 0 8px 32px rgba(37,99,235,.10);
+    }
+
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--blue-800);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo {
+      font-weight: 700;
+      font-size: 15px;
+      color: #fff;
+      letter-spacing: -0.3px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-icon {
+      width: 28px;
+      height: 28px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .logo span { opacity: 0.65; font-weight: 400; }
+
+    .header-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--blue-800);
+      background: #fff;
+      padding: 4px 12px;
+      border-radius: 20px;
+      letter-spacing: 0.01em;
+    }
+
+    /* ── Main layout ── */
+    main {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 44px 20px 80px;
+    }
+
+    /* ── Progress ── */
+    .progress-wrap {
+      margin-bottom: 36px;
+    }
+
+    .progress-steps {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .step-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid var(--border-dark);
+      background: var(--card-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: all 0.25s ease;
+      z-index: 1;
+    }
+
+    .step-dot.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 0 0 4px var(--blue-100);
+    }
+
+    .step-dot.done {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .step-dot.done .dot-num { display: none; }
+    .step-dot.done::after { content: '✓'; font-size: 13px; }
+
+    .step-line {
+      flex: 1;
+      height: 2px;
+      background: var(--border-dark);
+      transition: background 0.3s ease;
+    }
+    .step-line.done { background: var(--primary); }
+
+    .progress-label { font-size: 13px; color: var(--text-muted); }
+    .progress-label strong { color: var(--primary); font-weight: 700; }
+
+    /* ── Survey card ── */
+    .survey-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 40px 40px 36px;
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 520px) {
+      .survey-card { padding: 28px 20px 24px; }
+    }
+
+    .step-panel { display: none; }
+    .step-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Question ── */
+    .question-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--primary);
+      background: var(--blue-50);
+      border: 1px solid var(--blue-200);
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+    }
+
+    .question-title {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+      line-height: 1.3;
+      letter-spacing: -0.4px;
+    }
+
+    .question-sub {
+      font-size: 14px;
+      color: var(--text-mid);
+      margin-bottom: 24px;
+      line-height: 1.55;
+    }
+
+    /* ── Card options (single select) ── */
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .option-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px 16px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      background: var(--card-bg);
+      user-select: none;
+    }
+
+    .option-card:hover {
+      border-color: var(--blue-500);
+      background: var(--blue-50);
+    }
+
+    .option-card.selected {
+      border-color: var(--sel-border);
+      background: var(--sel-bg);
+    }
+
+    .option-radio {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--border-dark);
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .option-card.selected .option-radio {
+      border-color: var(--primary);
+      background: var(--primary);
+    }
+
+    .option-card.selected .option-radio::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .option-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .option-desc {
+      font-size: 12px;
+      color: var(--text-mid);
+      margin-top: 2px;
+    }
+
+    /* ── Job title text input (Step 1) ── */
+    .job-title-wrap {
+      margin-top: 16px;
+      margin-bottom: 16px;
+    }
+
+    .job-title-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .job-title-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    /* ── Tag options (multi select) ── */
+    .select-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      font-style: italic;
+    }
+
+    .tags-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-bottom: 8px;
+    }
+
+    .tag-option {
+      border: 1.5px solid var(--border-dark);
+      border-radius: 40px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-mid);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+      background: var(--card-bg);
+    }
+
+    .tag-option:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--blue-50);
+    }
+
+    .tag-option.selected {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* ── Other free-text ── */
+    .other-input-wrap {
+      margin-top: 14px;
+      display: none;
+    }
+
+    .other-input-wrap.visible { display: block; animation: fadeIn 0.15s ease; }
+
+    /* ── Text inputs ── */
+    input[type="text"],
+    input[type="email"],
+    textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border-dark);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--card-bg);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      outline: none;
+      resize: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--blue-100);
+    }
+
+    input::placeholder, textarea::placeholder { color: var(--text-muted); }
+
+    /* ── Form fields ── */
+    .form-group { margin-bottom: 16px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .privacy-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      margin-bottom: 22px;
+      line-height: 1.55;
+    }
+
+    .privacy-note a { color: var(--primary); text-decoration: none; }
+    .privacy-note a:hover { text-decoration: underline; }
+
+    /* ── Divider ── */
+    .section-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 22px 0;
+    }
+
+    /* ── Buttons ── */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 24px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 13px 28px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: -0.2px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+      box-shadow: 0 4px 16px rgba(37,99,235,.35);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-primary.loading {
+      pointer-events: none;
+    }
+
+    .btn-primary.loading .btn-text { opacity: 0; }
+
+    .btn-primary .spinner {
+      display: none;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      position: absolute;
+    }
+
+    .btn-primary.loading .spinner { display: block; }
+
+    .btn-primary { position: relative; justify-content: center; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .btn-back {
+      background: transparent;
+      border: 1.5px solid var(--border-dark);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-mid);
+      cursor: pointer;
+      padding: 12px 18px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-back:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--blue-50);
+    }
+
+    .error-msg {
+      color: #DC2626;
+      font-size: 13px;
+      margin-top: 10px;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      display: none;
+    }
+
+    /* ── Success screen ── */
+    #success-screen { display: none; }
+
+    .success-inner {
+      text-align: center;
+      padding: 16px 0 8px;
+    }
+
+    .success-icon {
+      width: 72px;
+      height: 72px;
+      background: linear-gradient(135deg, var(--blue-600), var(--blue-800));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 22px;
+      font-size: 32px;
+      box-shadow: 0 8px 24px rgba(37,99,235,.35);
+    }
+
+    #success-screen h2 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    #success-screen .success-sub {
+      font-size: 15px;
+      color: var(--text-mid);
+      line-height: 1.6;
+      max-width: 440px;
+      margin: 0 auto 6px;
+    }
+
+    .spam-notice {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #92400E;
+      background: #FEF3C7;
+      border: 1px solid #FCD34D;
+      border-radius: 20px;
+      padding: 6px 14px;
+      margin: 12px 0 24px;
+    }
+
+    .what-next {
+      background: var(--blue-50);
+      border-radius: var(--radius-sm);
+      padding: 22px 24px;
+      text-align: left;
+      border: 1px solid var(--blue-100);
+    }
+
+    .what-next-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--primary);
+      margin-bottom: 14px;
+    }
+
+    .what-next-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .what-next-item:last-child { margin-bottom: 0; }
+
+    .what-next-num {
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 32px 24px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    footer a { color: var(--text-mid); text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="https://uxwritinghub.com" class="logo" target="_blank">
+    <div class="logo-icon">✍</div>
+    UX Writing Hub <span>· Free Audit</span>
+  </a>
+  <div class="header-badge">AI Workflow Audit</div>
+</header>
+
+<main>
+
+  <!-- Progress bar -->
+  <div class="progress-wrap" id="progress-wrap">
+    <div class="progress-steps">
+      <div class="step-dot active" id="dot-1"><span class="dot-num">1</span></div>
+      <div class="step-line" id="line-1"></div>
+      <div class="step-dot" id="dot-2"><span class="dot-num">2</span></div>
+      <div class="step-line" id="line-2"></div>
+      <div class="step-dot" id="dot-3"><span class="dot-num">3</span></div>
+      <div class="step-line" id="line-3"></div>
+      <div class="step-dot" id="dot-4"><span class="dot-num">4</span></div>
+      <div class="step-line" id="line-4"></div>
+      <div class="step-dot" id="dot-5"><span class="dot-num">5</span></div>
+    </div>
+    <div class="progress-label" id="progress-label">Step <strong>1</strong> of 5</div>
+  </div>
+
+  <!-- Survey card -->
+  <div class="survey-card" id="survey-card">
+
+    <!-- ── Step 1: Role ── -->
+    <div class="step-panel active" id="step-1">
+      <div class="question-tag">✦ Step 1 of 5</div>
+      <h2 class="question-title">What's your role?</h2>
+      <p class="question-sub">Pick the one that fits best — we'll tailor the audit to your exact situation.</p>
+
+      <div class="options-grid" id="role-options">
+        <div class="option-card" data-value="UX Writer / Content Designer">
+          <div class="option-radio"></div>
+          <div>
+            <div class="option-label">UX Writer / Content Designer</div>
+            <div class="option-desc">Writing UI copy, error messages, patterns, and flows</div>
+          </div>
+        </div>
+        <div class="option-card" data-value="Content Strategist">
+          <div class="option-radio"></div>
+          <div>
+            <div class="option-label">Content Strategist</div>
+            <div class="option-desc">Frameworks, voice &amp; tone, content ops and systems</div>
+          </div>
+        </div>
+        <div class="option-card" data-value="AI Content Developer">
+          <div class="option-radio"></div>
+          <div>
+            <div class="option-label">AI Content Developer</div>
+            <div class="option-desc">Building AI-powered content workflows and pipelines</div>
+          </div>
+        </div>
+        <div class="option-card" data-value="Other">
+          <div class="option-radio"></div>
+          <div>
+            <div class="option-label">Other</div>
+            <div class="option-desc">Tell us below — all are welcome</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="job-title-wrap" id="job-title-wrap">
+        <hr class="section-divider">
+        <span class="job-title-label">What's your actual job title? <span style="color:var(--text-muted);font-weight:400">(optional)</span></span>
+        <p class="job-title-sub">We'll personalize your audit even further.</p>
+        <input type="text" id="jobTitle" placeholder="e.g. Senior UX Writer at Spotify">
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" id="next-1" onclick="nextStep(1)" disabled>
+          <span class="btn-text">Continue →</span>
+          <div class="spinner"></div>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Step 2: Time sinks ── -->
+    <div class="step-panel" id="step-2">
+      <div class="question-tag">✦ Step 2 of 5</div>
+      <h2 class="question-title">Where does your time actually go?</h2>
+      <p class="question-sub">Select everything that eats up a significant chunk of your week.</p>
+
+      <p class="select-hint">Select all that apply</p>
+      <div class="tags-grid" id="time-options">
+        <div class="tag-option" data-value="Writing first drafts">Writing first drafts</div>
+        <div class="tag-option" data-value="Editing & stakeholder iterations">Editing & iterations</div>
+        <div class="tag-option" data-value="Research & discovery">Research & discovery</div>
+        <div class="tag-option" data-value="Documentation & handoffs">Docs & handoffs</div>
+        <div class="tag-option" data-value="Meetings & async comms">Meetings & async</div>
+        <div class="tag-option" data-value="Getting & giving feedback">Feedback loops</div>
+        <div class="tag-option" data-value="Content audits & inventories">Content audits</div>
+        <div class="tag-option" data-value="Learning new tools">Learning new tools</div>
+        <div class="tag-option" data-value="Other" data-triggers-other="time-other-wrap">Other…</div>
+      </div>
+
+      <div class="other-input-wrap" id="time-other-wrap">
+        <input type="text" id="time-other-text" placeholder="What else takes up your time?">
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-back" onclick="prevStep(2)">← Back</button>
+        <button class="btn-primary" id="next-2" onclick="nextStep(2)" disabled>
+          <span class="btn-text">Continue →</span>
+          <div class="spinner"></div>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Step 3: AI usage ── -->
+    <div class="step-panel" id="step-3">
+      <div class="question-tag">✦ Step 3 of 5</div>
+      <h2 class="question-title">How are you using AI today?</h2>
+      <p class="question-sub">Be honest — this is where the biggest gaps usually show up.</p>
+
+      <p class="select-hint">Select all that apply</p>
+      <div class="tags-grid" id="ai-options">
+        <div class="tag-option" data-value="Drafting copy with AI">Drafting copy</div>
+        <div class="tag-option" data-value="Editing & rewriting with AI">Editing & rewriting</div>
+        <div class="tag-option" data-value="Research & summarizing">Research & summarizing</div>
+        <div class="tag-option" data-value="Synthesizing user research">Synthesizing user research</div>
+        <div class="tag-option" data-value="Generating design variants">Design variants</div>
+        <div class="tag-option" data-value="Documentation with AI">Documentation</div>
+        <div class="tag-option" data-value="Prompt engineering">Prompt engineering</div>
+        <div class="tag-option" data-value="Just experimenting occasionally">Just experimenting</div>
+        <div class="tag-option" data-value="Not using AI regularly yet">Not using AI yet</div>
+        <div class="tag-option" data-value="Other" data-triggers-other="ai-other-wrap">Other…</div>
+      </div>
+
+      <div class="other-input-wrap" id="ai-other-wrap">
+        <input type="text" id="ai-other-text" placeholder="How else are you using AI?">
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-back" onclick="prevStep(3)">← Back</button>
+        <button class="btn-primary" id="next-3" onclick="nextStep(3)" disabled>
+          <span class="btn-text">Continue →</span>
+          <div class="spinner"></div>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Step 4: Bottleneck ── -->
+    <div class="step-panel" id="step-4">
+      <div class="question-tag">✦ Step 4 of 5</div>
+      <h2 class="question-title">What's your biggest bottleneck?</h2>
+      <p class="question-sub">The one that slows everything down — pick the one that stings the most.</p>
+
+      <div class="options-grid" id="bottleneck-options">
+        <div class="option-card" data-value="Getting first drafts out faster">
+          <div class="option-radio"></div>
+          <div>
+            <div class="option-label">Getting first drafts out faster</div>
+            <div class="option-desc">Too much time staring at a blank doc</div>
+          </div>
+        </div>
+        <div class="option-card" data-value="Surviving endless feedback cycles">
+          <div class="option-radio"></div>
+          <div>
+            <div class="option-label">Surviving endless feedback cycles</div>
+            <div class="option-desc">Stakeholder changes that never stop</div>
+          </div>
+        </div>
+        <div class="option-card" data-value="Proving the value of content design">
+          <div class="option-radio"></div>
+          <div>
+            <div class="option-label">Proving the value of content design</div>
+            <div class="option-desc">Hard to show impact without the right data</div>
+          </div>
+        </div>
+        <div class="option-card" data-value="Integrating AI without losing my voice">
+          <div class="option-radio"></div>
+          <div>
+            <div class="option-label">Integrating AI without losing my voice</div>
+            <div class="option-desc">AI output feels generic — hard to make it mine</div>
+          </div>
+        </div>
+        <div class="option-card" data-value="Scaling output without burning out">
+          <div class="option-radio"></div>
+          <div>
+            <div class="option-label">Scaling output without burning out</div>
+            <div class="option-desc">More work, same hours, no sustainable system</div>
+          </div>
+        </div>
+        <div class="option-card" data-value="Other" id="bottleneck-other-card">
+          <div class="option-radio"></div>
+          <div>
+            <div class="option-label">Something else</div>
+            <div class="option-desc">Tell us what's actually holding you back</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="other-input-wrap" id="bottleneck-other-wrap" style="margin-top:12px;">
+        <input type="text" id="bottleneck-other-text" placeholder="What's actually holding you back?">
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-back" onclick="prevStep(4)">← Back</button>
+        <button class="btn-primary" id="next-4" onclick="nextStep(4)" disabled>
+          <span class="btn-text">Continue →</span>
+          <div class="spinner"></div>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Step 5: Email capture ── -->
+    <div class="step-panel" id="step-5">
+      <div class="question-tag">✦ Step 5 of 5 — Almost there!</div>
+      <h2 class="question-title">Where should we send your audit?</h2>
+      <p class="question-sub">Based on your answers, we'll map exactly where AI could replace 4+ hours of your week — personalized to your role and workflow.</p>
+
+      <div class="form-group">
+        <label for="firstName">First name</label>
+        <input type="text" id="firstName" placeholder="Your first name" autocomplete="given-name">
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email address <span style="color:#DC2626">*</span></label>
+        <input type="email" id="email" placeholder="you@company.com" autocomplete="email" required>
+      </div>
+
+      <p class="privacy-note">
+        No spam. Unsubscribe anytime.
+        <a href="https://uxwritinghub.com/privacy-policy" target="_blank">Privacy policy →</a>
+      </p>
+
+      <div class="btn-row">
+        <button class="btn-back" onclick="prevStep(5)">← Back</button>
+        <button class="btn-primary" id="submit-btn" onclick="submitForm()" disabled>
+          <span class="btn-text">Send Me My Audit →</span>
+          <div class="spinner"></div>
+        </button>
+      </div>
+      <div class="error-msg" id="submit-error"></div>
+    </div>
+
+  </div><!-- /survey-card -->
+
+  <!-- ── Success screen ── -->
+  <div id="success-screen">
+    <div class="survey-card">
+      <div class="success-inner">
+        <div class="success-icon">✉️</div>
+        <h2>Check your inbox, <span id="success-name">friend</span>!</h2>
+        <p class="success-sub">Your personalized AI workflow audit is on its way — it maps exactly where you can reclaim 4+ hours every week.</p>
+        <div class="spam-notice">
+          ⚠️ Check your promotions or spam folder if you don't see it in 5 minutes
+        </div>
+
+        <div class="what-next">
+          <div class="what-next-title">What happens next</div>
+          <div class="what-next-item">
+            <div class="what-next-num">1</div>
+            <div>Look for an email from <strong>Yuval at UX Writing Hub</strong> — arrives within a few minutes. Check <strong>Promotions and Spam</strong> if it's not in your inbox.</div>
+          </div>
+          <div class="what-next-item">
+            <div class="what-next-num">2</div>
+            <div>Block 2 hours this week to go through it. Most people find $30K–$50K in career value they've been leaving on the table.</div>
+          </div>
+          <div class="what-next-item">
+            <div class="what-next-num">3</div>
+            <div>Want to go deeper? Reply to the email — Yuval reads every one personally.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  © <script>document.write(new Date().getFullYear())</script>
+  <a href="https://uxwritinghub.com" target="_blank">UX Writing Hub</a> ·
+  <a href="https://uxwritinghub.com/privacy-policy" target="_blank">Privacy Policy</a>
+</footer>
+
+<script>
+  // ── State ──
+  const state = {
+    role: null,
+    jobTitle: '',
+    timeAreas: [],
+    timeOther: '',
+    aiUsage: [],
+    aiOther: '',
+    bottleneck: null,
+    bottleneckOther: '',
+  };
+
+  // ── Helpers ──
+  function show(el) { el.classList.add('visible'); }
+  function hide(el) { el.classList.remove('visible'); }
+
+  // ── Single-select cards ──
+  function initSingleSelect(containerId, stateKey, nextBtnId, otherWrapId) {
+    const container = document.getElementById(containerId);
+    container.querySelectorAll('.option-card').forEach(card => {
+      card.addEventListener('click', () => {
+        container.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        state[stateKey] = card.dataset.value;
+        document.getElementById(nextBtnId).disabled = false;
+
+        // Show/hide "Other" free text
+        if (otherWrapId) {
+          const wrap = document.getElementById(otherWrapId);
+          if (card.dataset.value === 'Other') {
+            show(wrap);
+          } else {
+            hide(wrap);
+          }
+        }
+      });
+    });
+  }
+
+  // ── Multi-select tags ──
+  function initMultiSelect(containerId, stateKey, nextBtnId, otherWrapId) {
+    const container = document.getElementById(containerId);
+    container.querySelectorAll('.tag-option').forEach(tag => {
+      tag.addEventListener('click', () => {
+        tag.classList.toggle('selected');
+
+        // Toggle "Other" text field
+        if (tag.dataset.triggersOther && otherWrapId) {
+          const wrap = document.getElementById(otherWrapId);
+          if (tag.classList.contains('selected')) show(wrap);
+          else hide(wrap);
+        }
+
+        state[stateKey] = Array.from(container.querySelectorAll('.tag-option.selected:not([data-triggers-other])'))
+          .map(t => t.dataset.value);
+        document.getElementById(nextBtnId).disabled = state[stateKey].length === 0 &&
+          !container.querySelector('.tag-option[data-triggers-other].selected');
+      });
+    });
+  }
+
+  initSingleSelect('role-options', 'role', 'next-1', null);
+  initSingleSelect('bottleneck-options', 'bottleneck', 'next-4', 'bottleneck-other-wrap');
+  initMultiSelect('time-options', 'timeAreas', 'next-2', 'time-other-wrap');
+  initMultiSelect('ai-options', 'aiUsage', 'next-3', 'ai-other-wrap');
+
+  // Show job title field as soon as ANY role is picked
+  document.getElementById('role-options').addEventListener('click', () => {
+    if (state.role) {
+      document.getElementById('job-title-wrap').style.display = 'block';
+    }
+  });
+
+  // Sync job title to state on input
+  document.getElementById('jobTitle').addEventListener('input', e => {
+    state.jobTitle = e.target.value.trim();
+  });
+
+  // Sync other fields to state
+  document.getElementById('time-other-text').addEventListener('input', e => { state.timeOther = e.target.value.trim(); });
+  document.getElementById('ai-other-text').addEventListener('input', e => { state.aiOther = e.target.value.trim(); });
+  document.getElementById('bottleneck-other-text').addEventListener('input', e => { state.bottleneckOther = e.target.value.trim(); });
+
+  // Email validation
+  document.getElementById('email').addEventListener('input', () => {
+    const val = document.getElementById('email').value.trim();
+    document.getElementById('submit-btn').disabled = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+  });
+  document.getElementById('submit-btn').disabled = true;
+
+  // ── Progress ──
+  function updateProgress(step) {
+    for (let i = 1; i <= 5; i++) {
+      const dot = document.getElementById(`dot-${i}`);
+      dot.classList.remove('active', 'done');
+      const numEl = dot.querySelector('.dot-num');
+      if (numEl) numEl.style.display = '';
+      if (i < step) {
+        dot.classList.add('done');
+        if (numEl) numEl.style.display = 'none';
+      } else if (i === step) {
+        dot.classList.add('active');
+      }
+    }
+    for (let i = 1; i <= 4; i++) {
+      document.getElementById(`line-${i}`).classList.toggle('done', i < step);
+    }
+    document.getElementById('progress-label').innerHTML =
+      `Step <strong>${step}</strong> of 5`;
+  }
+
+  // ── Navigation ──
+  function nextStep(current) {
+    document.getElementById(`step-${current}`).classList.remove('active');
+    document.getElementById(`step-${current + 1}`).classList.add('active');
+    updateProgress(current + 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function prevStep(current) {
+    document.getElementById(`step-${current}`).classList.remove('active');
+    document.getElementById(`step-${current - 1}`).classList.add('active');
+    updateProgress(current - 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ── Confetti ──
+  function fireConfetti() {
+    const colors = ['#2563EB', '#1D4ED8', '#60A5FA', '#BFDBFE', '#fff', '#FCD34D'];
+    confetti({ particleCount: 80, spread: 60, origin: { y: 0.5 }, colors });
+    setTimeout(() => confetti({ particleCount: 60, spread: 80, origin: { x: 0.2, y: 0.6 }, colors }), 200);
+    setTimeout(() => confetti({ particleCount: 60, spread: 80, origin: { x: 0.8, y: 0.6 }, colors }), 400);
+  }
+
+  // ── Submit ──
+  async function submitForm() {
+    const firstName = document.getElementById('firstName').value.trim();
+    const email     = document.getElementById('email').value.trim();
+    const errorEl   = document.getElementById('submit-error');
+    const btn       = document.getElementById('submit-btn');
+
+    if (!email) { showError('Please enter your email address.'); return; }
+
+    btn.disabled = true;
+    btn.classList.add('loading');
+    errorEl.style.display = 'none';
+
+    try {
+      const res = await fetch('/api/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          firstName,
+          email,
+          role:             state.role,
+          jobTitle:         state.jobTitle,
+          timeAreas:        state.timeAreas,
+          timeOther:        state.timeOther,
+          aiUsage:          state.aiUsage,
+          aiOther:          state.aiOther,
+          bottleneck:       state.bottleneck,
+          bottleneckOther:  state.bottleneckOther,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || 'Something went wrong.');
+
+      // Fire confetti then redirect to the personalized report
+      fireConfetti();
+      setTimeout(() => {
+        window.location.href = data.reportUrl;
+      }, 1200);
+
+    } catch (err) {
+      btn.classList.remove('loading');
+      btn.disabled = false;
+      showError(err.message || 'Something went wrong. Please try again.');
+    }
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('submit-error');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+</script>
+
+</body>
+</html>
