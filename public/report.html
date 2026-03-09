@@ -320,20 +320,31 @@ function escapeHtml(str) {
   return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-// ── Load report data from server ──
-const reportId = window.location.pathname.split('/').pop();
-if (reportId) {
-  fetch(`/api/report/${reportId}`)
-    .then(r => r.ok ? r.json() : Promise.reject('not found'))
-    .then(data => renderReport(data))
-    .catch(() => {
-      document.getElementById('report-content').innerHTML =
-        '<div style="text-align:center;padding:80px 20px;color:var(--text-muted);">' +
-        '<p style="font-size:20px;font-weight:700;margin-bottom:8px;">Report not found</p>' +
-        '<p>This link may have expired. <a href="/" style="color:#2563EB;">Take the audit again →</a></p>' +
-        '</div>';
-    });
-}
+// ── Load report from URL base64 param ──
+(function () {
+  const params = new URLSearchParams(window.location.search);
+  const d = params.get('d');
+
+  if (!d) {
+    document.getElementById('report-content').innerHTML =
+      '<div style="text-align:center;padding:80px 20px;color:var(--text-muted);">' +
+      '<p style="font-size:20px;font-weight:700;margin-bottom:8px;color:#1E293B;">No report data found</p>' +
+      '<p><a href="/" style="color:#2563EB;font-weight:600;">Take the free audit →</a></p>' +
+      '</div>';
+    return;
+  }
+
+  try {
+    const report = JSON.parse(atob(d));
+    renderReport(report);
+  } catch (e) {
+    document.getElementById('report-content').innerHTML =
+      '<div style="text-align:center;padding:80px 20px;color:var(--text-muted);">' +
+      '<p style="font-size:20px;font-weight:700;margin-bottom:8px;color:#1E293B;">Could not load report</p>' +
+      '<p><a href="/" style="color:#2563EB;font-weight:600;">Take the free audit →</a></p>' +
+      '</div>';
+  }
+})();
 </script>
 </body>
 </html>

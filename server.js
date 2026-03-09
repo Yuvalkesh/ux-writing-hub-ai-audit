@@ -1,8 +1,6 @@
 require('dotenv').config({ path: '.env.local' });
 const express = require('express');
 const path    = require('path');
-const crypto  = require('crypto');
-const fs      = require('fs');
 
 const { generateReport } = require('./lib/reportGenerator');
 const { sendEmails }     = require('./lib/emailSender');
@@ -17,34 +15,10 @@ const AC_TAG     = 'ai-workflow-audit-lead';
 const ADMIN_TAG  = 'ai-workflow-audit-admin';
 const ADMIN_EMAIL = 'yuval.kesh@gmail.com';
 
-// ── In-memory report store (also persisted to data/reports.json) ──
-const DATA_FILE = path.join(__dirname, 'data', 'reports.json');
-const reports   = loadReports();
-
-function loadReports() {
-  try { return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); }
-  catch { return {}; }
-}
-
-function saveReports() {
-  try { fs.writeFileSync(DATA_FILE, JSON.stringify(reports, null, 2)); }
-  catch (e) { console.error('Could not save reports:', e.message); }
-}
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// ── Serve report page at /r/:id ──
-app.get('/r/:id', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'report.html'));
-});
-
-// ── Get report data (for the report page to load) ──
-app.get('/api/report/:id', (req, res) => {
-  const report = reports[req.params.id];
-  if (!report) return res.status(404).json({ error: 'Report not found' });
-  res.json(report);
-});
 
 // ── ActiveCampaign helpers ──
 async function ac(method, endpoint, body) {
@@ -82,13 +56,10 @@ app.post('/api/submit', async (req, res) => {
     if (!email) return res.status(400).json({ error: 'Email is required' });
 
     // 1. Generate personalized report
-    const report = generateReport(req.body);
-    const reportId = crypto.randomUUID();
-    reports[reportId] = report;
-    saveReports();
-
+    const report    = generateReport(req.body);
+    const encoded   = Buffer.from(JSON.stringify(report)).toString('base64');
     const baseUrl   = `${req.protocol}://${req.get('host')}`;
-    const reportUrl = `${baseUrl}/r/${reportId}`;
+    const reportUrl = `${baseUrl}/report.html?d=${encoded}`;
 
     // 2. Build AC note
     const timeList = [...(timeAreas || []), timeOther ? `Other: ${timeOther}` : ''].filter(Boolean).join(', ');
@@ -124,7 +95,7 @@ app.post('/api/submit', async (req, res) => {
     console.log(`    Role: ${role}${jobTitle ? ` — ${jobTitle}` : ''} | Level: ${report.aiLevel}`);
     console.log(`    Hours saved: ${report.weeklyHoursSaved}/week | Report: ${reportUrl}\n`);
 
-    res.json({ success: true, reportUrl, reportId });
+    res.json({ success: true, reportUrl });
 
   } catch (err) {
     console.error('Submit error:', err.message);
